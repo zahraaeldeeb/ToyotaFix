@@ -62,11 +62,7 @@ Example questions:
 ---
 
 # 📸 Demo
-
-Coming soon.
-
----
-
+🔗 https://toyotafix-zahraa.streamlit.app/ 
 # 📈 Results
 
 In notebook tests, the assistant returned overheating steps from the manual (pages 539–540) and explained code P0300.
