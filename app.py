@@ -15,8 +15,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel, Field
 
 DATA_DIR = Path(__file__).parent / "data"
-PDF_PATH = DATA_DIR / "OM12F00U.pdf"
-CSV_PATH = DATA_DIR / "obd2-codes.csv"
+PDF_PATH = Path(__file__).parent / "OM12F00U.pdf"
+CSV_PATH = Path(__file__).parent / "obd2-codes.csv"
 PDF_URL = "https://www.toyota.ca/content/dam/toyota/documents/manuals/en/OM12F00U/OM12F00U.pdf"
 MODEL_NAME = "gemini-3.5-flash-lite"
 EMBEDDING_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
