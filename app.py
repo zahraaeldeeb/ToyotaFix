@@ -15,7 +15,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel, Field
 
 DATA_DIR = Path(__file__).parent / "data"
-PDF_PATH = Path(__file__).parent / "OM12F00U.pdf"
+PDF_PATH = DATA_DIR / "OM12F00U.pdf"
 CSV_PATH = Path(__file__).parent / "obd2-codes.csv"
 PDF_URL = "https://www.toyota.ca/content/dam/toyota/documents/manuals/en/OM12F00U/OM12F00U.pdf"
 MODEL_NAME = "gemini-3.5-flash-lite"
@@ -84,7 +84,7 @@ def search_manual(question):
     docs = retriever.invoke(f"{question} {keywords}")[:TOP_K]
 
     # الخطوات ساعات بتكمل في الصفحة اللي بعدها
-    next_pages = {d.metadata["page"] + 1 for d in docs[:2] if "page" in d.metadata}
+    next_pages = {d.metadata["page"] + 1 for d in docs if "page" in d.metadata}
     seen = {d.page_content for d in docs}
     docs += [c for c in chunks
              if c.metadata.get("page") in next_pages and c.page_content not in seen]
@@ -126,18 +126,51 @@ def chat(question):
         return "المعلومات في الدليل مش كفاية، الأفضل تروح لميكانيكي."
     steps = "\n".join(f"{i}. {s}" for i, s in enumerate(result.steps, 1))
     warnings = "\n".join(f"- {w}" for w in result.warnings)
-    return f"### الخطوات\n{steps}\n\n### تحذيرات\n{warnings}"
+    answer = f"### 🔧 الخطوات\n{steps}"
+    if re.search("سخن|حرار", question):
+        warnings = "- ⛔ متفتحش غطاء الرادياتير أو قربة التبريد والموتور سخن (صفحة 443)\n" + warnings
+    if warnings:
+        answer += f"\n\n### ⚠️ تحذيرات\n{warnings}"
+    return answer
 
+
+STYLE = """
+<style>
+.stApp {background: linear-gradient(180deg, #0b1026 0%, #1b2450 65%, #2b2b2b 65%, #151515 100%);}
+[data-testid="stHeader"], [data-testid="stBottom"], [data-testid="stBottom"] > div {background: transparent;}
+h1, h3, .stApp p, .stApp li {color: #f5f5f5;}
+[data-testid="stChatInput"] textarea {direction: rtl;}
+[data-testid="stChatInput"] p, [data-testid="stChatInput"] textarea {color: inherit;}
+[data-testid="stChatMessage"] {direction: rtl; background: rgba(10,14,30,.88);
+  border: 1px solid #e10a17; border-radius: 16px; animation: up .5s ease;}
+h1 {text-align: center; animation: up .8s ease;}
+.road {position: fixed; left: 0; right: 0; bottom: 110px; height: 60px; pointer-events: none;
+  border-bottom: 4px dashed #ffd43b; overflow: hidden; opacity: .8;}
+.car {position: absolute; bottom: 4px; font-size: 40px; animation: drive 9s linear infinite;}
+.car.two {animation-duration: 14s; animation-delay: -6s; font-size: 32px;}
+.car.three {animation-duration: 11s; animation-delay: -3s;}
+@keyframes drive {from {left: 105%;} to {left: -10%;}}
+@keyframes up {from {opacity: 0; transform: translateY(20px);} to {opacity: 1; transform: none;}}
+</style>
+<div class="road"><span class="car">🚗</span><span class="car two">🚙</span><span class="car three">🏎️</span></div>
+"""
 
 st.set_page_config(page_title="ToyotaFix AI", page_icon="🚗")
+st.markdown(STYLE, unsafe_allow_html=True)
 st.title("🚗 ToyotaFix AI")
+
+history = st.session_state.setdefault("history", [])
+for role, text in history:
+    st.chat_message(role).markdown(text)
 
 question = st.chat_input("اسأل عن عربيتك")
 if question:
-    st.chat_message("user").write(question)
+    st.chat_message("user").markdown(question)
     with st.chat_message("assistant"):
         try:
-            with st.spinner("بدور في الدليل..."):
-                st.markdown(chat(question))
+            with st.spinner("🔧 بدور في الدليل..."):
+                answer = chat(question)
+            st.markdown(answer)
+            history.extend([("user", question), ("assistant", answer)])
         except Exception as error:
             st.error(f"حصلت مشكلة: {error}")
