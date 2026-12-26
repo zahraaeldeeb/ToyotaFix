@@ -136,39 +136,56 @@ def chat(question):
 
 STYLE = """
 <style>
-.stApp {background: linear-gradient(180deg, #0b1026 0%, #1b2450 65%, #2b2b2b 65%, #151515 100%);}
-[data-testid="stHeader"], [data-testid="stBottom"], [data-testid="stBottom"] > div {background: transparent;}
-h1, h3, .stApp p, .stApp li {color: #f5f5f5;}
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+.stApp {background: radial-gradient(ellipse at top, #1d1b16 0%, #0d0d0f 55%);}
+.stApp h1, .stApp p, .stApp li, .stApp h3, .stApp textarea, .stApp button p {font-family: 'Cairo', sans-serif;}
+[data-testid="stHeader"] {background: transparent;}
+.block-container {max-width: 780px; padding-top: 4rem;}
+.hero {text-align: center; direction: rtl; margin-bottom: 2rem; animation: fade .9s ease;}
+.hero svg {width: 190px; stroke: #c9a45c; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;}
+.hero h1 {font-weight: 300; letter-spacing: 6px; color: #f4efe4; direction: ltr; margin: 0;}
+.hero h1 b {font-weight: 700; color: #c9a45c;}
+.hero p {color: #9d978a; margin: .3rem 0;}
+[data-testid="stChatMessage"] {direction: rtl; background: #16161a; border: 1px solid #2c2a25;
+  border-radius: 14px; padding: 1rem 1.2rem; animation: fade .5s ease;}
+[data-testid="stChatMessage"] h3 {font-size: 1.05rem; color: #c9a45c;}
+.stButton button {width: 100%; direction: rtl; border: 1px solid #3a352a; border-radius: 30px;
+  background: transparent; transition: .3s;}
+.stButton button:hover {border-color: #c9a45c; transform: translateY(-2px);}
 [data-testid="stChatInput"] textarea {direction: rtl;}
-[data-testid="stChatInput"] p, [data-testid="stChatInput"] textarea {color: inherit;}
-[data-testid="stChatMessage"] {direction: rtl; background: rgba(10,14,30,.88);
-  border: 1px solid #e10a17; border-radius: 16px; animation: up .5s ease;}
-h1 {text-align: center; animation: up .8s ease;}
-.road {position: fixed; left: 0; right: 0; bottom: 110px; height: 60px; pointer-events: none;
-  border-bottom: 4px dashed #ffd43b; overflow: hidden; opacity: .8;}
-.car {position: absolute; bottom: 4px; font-size: 40px; animation: drive 9s linear infinite;}
-.car.two {animation-duration: 14s; animation-delay: -6s; font-size: 32px;}
-.car.three {animation-duration: 11s; animation-delay: -3s;}
-@keyframes drive {from {left: 105%;} to {left: -10%;}}
-@keyframes up {from {opacity: 0; transform: translateY(20px);} to {opacity: 1; transform: none;}}
+@keyframes fade {from {opacity: 0; transform: translateY(12px);} to {opacity: 1; transform: none;}}
 </style>
-<div class="road"><span class="car">🚗</span><span class="car two">🚙</span><span class="car three">🏎️</span></div>
 """
 
-st.set_page_config(page_title="ToyotaFix AI", page_icon="🚗")
+HERO = """
+<div class="hero">
+<svg viewBox="0 0 200 70"><path d="M12 50 L14 40 Q18 34 40 32 L66 17 Q74 13 92 13 L118 14 Q130 16 148 31 L178 36 Q190 39 188 50 L170 50 M138 50 L66 50 M34 50 L12 50 M70 31 L80 19 L100 19 L100 31 Z M108 19 L122 20 L138 31 L108 31 Z"/><circle cx="50" cy="51" r="12"/><circle cx="154" cy="51" r="12"/></svg>
+<h1>TOYOTA<b>FIX</b></h1>
+<p>مساعدك الذكي لعربيتك الكورولا</p>
+</div>
+"""
+
+st.set_page_config(page_title="ToyotaFix AI", page_icon="🚘")
 st.markdown(STYLE, unsafe_allow_html=True)
-st.title("🚗 ToyotaFix AI")
+st.markdown(HERO, unsafe_allow_html=True)
 
 history = st.session_state.setdefault("history", [])
+picked = None
+if not history:
+    examples = ["عربيتي بتسخن أعمل إيه؟", "لمبة الفرامل نورت", "يعني إيه كود P0300؟"]
+    for column, example in zip(st.columns(3), examples):
+        if column.button(example):
+            picked = example
+
 for role, text in history:
     st.chat_message(role).markdown(text)
 
-question = st.chat_input("اسأل عن عربيتك")
+question = st.chat_input("اسأل عن عربيتك") or picked
 if question:
     st.chat_message("user").markdown(question)
     with st.chat_message("assistant"):
         try:
-            with st.spinner("🔧 بدور في الدليل..."):
+            with st.spinner("بدور في الدليل..."):
                 answer = chat(question)
             st.markdown(answer)
             history.extend([("user", question), ("assistant", answer)])
