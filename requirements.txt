@@ -1,0 +1,15 @@
+streamlit
+google-genai
+pandas
+requests
+pydantic
+pypdf
+rank_bm25
+faiss-cpu
+sentence-transformers
+beautifulsoup4
+langchain-classic
+langchain-community
+langchain-core
+langchain-huggingface
+langchain-text-splitters
