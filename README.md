@@ -1,4 +1,4 @@
-# 🚀 [Tips Hindawi](https://www.tipshindawi.com/) Challenge (June–July) 2026
+# 🚀 [Tips Hindawi](https://www.tipshindawi.com/) Challenge (November- December) 2026
 
 > 🏆 This repository is my official submission for the [ **Tips Hindawi** ](https://www.tipshindawi.com/) **Challenge (June–July) 2026**.
 
@@ -9,7 +9,7 @@
 | Full Name        | Alzahraa Mohamed                     |
 | Project Name     | ToyotaFix AI |
 | GitHub Username  | zahraaeldeeb                         |
-| Challenge Batch  | June–July 2026                       |
+| Challenge Batch  | November- December 2026              |
 | Training Program | Large Language Models (LLMs) Program |
 | Organization     | [**Edrak for Ai**](https://edrak4ai.com/en)                         |
 
