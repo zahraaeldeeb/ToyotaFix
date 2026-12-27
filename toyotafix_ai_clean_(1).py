@@ -325,12 +325,19 @@ def search_manual(question):
 
 def structured_assistant(question):
 
-    context = search_manual(question)
+    code = detect_obd_code(question)
+
+    if code:
+        context = search_obd(code)
+        instruction = OBD_INSTRUCTION
+    else:
+        context = search_manual(question)
+        instruction = MANUAL_INSTRUCTION
 
     if not context.strip():
         return CarAnswer(
             steps=[],
-            warnings=["ملقتش معلومات كافية في دليل السيارة."],
+            warnings=["ملقتش معلومات كافية في قاعدة البيانات."],
             pages=[],
             enough_info=False
         )
@@ -338,6 +345,8 @@ def structured_assistant(question):
     prompt = f"""
 أنت مساعد متخصص في صيانة سيارات Toyota Corolla.
 تحدث بالعامية المصرية البسيطة والطبيعية.
+
+{instruction}
 
 القواعد:
 1. اعتمد فقط على المعلومات الموجودة في المصدر.
@@ -374,7 +383,7 @@ def structured_assistant(question):
     reply = ask_llm(prompt)
     result = parser.parse(reply)
 
-    # التحقق من كفاية المعلومات في أسئلة صفير الفرامل
+
     question_lower = question.lower()
 
     brake_squeal = (
@@ -382,13 +391,15 @@ def structured_assistant(question):
         and any(word in question_lower for word in ["بتصفر", "صفير", "صوت", "بتعمل صوت"])
     )
 
-    if brake_squeal:
-        # وجود معلومات عن تآكل التيل وحده لا يثبت سبب الصفير
+    if brake_squeal and not code:
         result.enough_info = False
 
         result.steps = [
             "الدليل المتاح مش بيحدد سبب صوت الصفير. افحص الفرامل عند ميكانيكي أو مركز صيانة تويوتا."
         ]
+
+    if code:
+        result.pages = []
 
     if not result.enough_info:
         if not result.steps:
